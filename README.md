@@ -32,6 +32,7 @@ Forgescript is implemented in Python and configured with TOML. Its goal is to pr
 - Automatic object directory creation
 - Executable linking
 - Preserved source tree structure inside object directories
+- `compile_commands.json` generation
 
 ### Commands
 
@@ -227,7 +228,6 @@ Duration:              0.075 s
 ### Near-Term
 
 - Improved error reporting
-- `compile_commands.json` generation
 - Enhanced logging
 - Better build summaries
 
