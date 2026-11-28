@@ -7,17 +7,12 @@ import datetime
 import time
 import shutil
 import subprocess
+
+from forge.types import BuildStats
 from forge.logger import log
 from forge.compiler import compile_sources
 from forge.linker import link_objects
-
-class BuildStats:
-    compiled: int = 0
-    skipped: int = 0
-    failed: int = 0
-    linked: bool = False
-    build_start: float = 0.0
-    build_end: float = 0.0
+from forge.compile_commands import save_compile_commands_json
 
 
 def collect_sources(config):
@@ -76,7 +71,7 @@ Duration:              {stats.build_end - stats.build_start:.3f} s
 
 def build(config):
     # Init stats for storing summary
-    stats = BuildStats()
+    stats = BuildStats(0, 0, 0, False, 0.0, 0.0)
     
     # Store accurate start time
     stats.build_start = time.perf_counter()
@@ -87,8 +82,11 @@ def build(config):
     # Collect source files
     sources = collect_sources(config)
     
-    # Compile sources
-    compile_sources(config, sources, stats)
+    # Compile sources and collect compile commands
+    compile_cmds = compile_sources(config, sources, stats)
+
+    # Save compile commands to a json file
+    save_compile_commands_json(config, compile_cmds)
 
     # Collect object files
     objects = collect_objects(config)
