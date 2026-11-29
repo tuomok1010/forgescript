@@ -1,35 +1,74 @@
+# This file is an example config containing all possible configuration values
+
+# ================
+# General config
+# ================
 [project]
 name = "Hello World"
+
+[output]
+type = "executable"
 
 [compiler]
 executable = "clang++"
 
 [source]
-source_dirs = ["src"]
-include_dirs = ["include"]
+source_dirs = [
+    "src"
+]
 
-[profiles.debug.compiler]
-flags = ["-g"]
+include_dirs = [
+    "include"
+]
 
+[linker]
+libs = []
+lib_dirs = []
+
+[logging]
+enabled = true
+log_dir = "log"
+# ================
+
+
+# ================
+# Debug profile specific config
+# ================
 [profiles.debug.output]
+output_name = "hello_world"
 build_dir = "build/debug"
 obj_dir = "build/debug/obj"
 
-[profiles.debug.linker]
-flags = ["-Wl,--verbose"]
+[profiles.debug.compiler]
+flags = [
+    "-std=c++20",
+    "-g",
+    "-Wall",
+    "-Wextra"
+]
 
+[profiles.debug.linker]
+flags = []
+# ================
+
+
+# ================
+# Release profile specific config
+# ================
 [profiles.release.output]
+output_name = "hello_world"
 build_dir = "build/release"
 obj_dir = "build/release/obj"
 
 [profiles.release.compiler]
 flags = [
+    "-std=c++20",
     "-O3",
     "-DNDEBUG",
-    "-Wall"
+    "-Wall",
+    "-Wextra"
 ]
 
 [profiles.release.linker]
-flags = [
-    "-Wl,--verbose"
-]
+flags = []
+# ================

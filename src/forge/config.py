@@ -30,6 +30,7 @@ DEFAULTS = {
 
     "output": {
         "output_name": "program",
+        "type": "executable",
         "build_dir": "build",
         "obj_dir": "build/obj"
     },
@@ -40,13 +41,14 @@ DEFAULTS = {
     }
 }
 
-VALID_COMPILERS = ["gcc", "g++", "clang", "clang++", "clang-cl"]
+VALID_COMPILERS = ("gcc", "g++", "clang", "clang++", "clang-cl")
+VALID_OUTPUT_TYPES = ("executable", "shared", "static")
 
 def load_toml(path : str):
     with open(path, "rb") as file:
         return tomllib.load(file)
 
-def validate_type(value: object, expected_type: type, name: str):
+def validate_datatype(value: object, expected_type: type, name: str):
     if not isinstance(value, expected_type):
         raise ValueError(f"{name} must be of type {expected_type.__name__}, got {type(value).__name__}")
 
@@ -82,35 +84,41 @@ def validate_lib_dir(project_root: Path, lib_dir: Path):
 def validate_schema(config: dict):
     """ Validates data types of the config file"""
     #[project]
-    validate_type(config["project"]["name"], str, "project.name")
+    validate_datatype(config["project"]["name"], str, "project.name")
 
     #[compiler]
-    validate_type(config["compiler"]["executable"], str, "compiler.executable")
-    validate_type(config["compiler"]["flags"], list, "compiler.flags")
+    validate_datatype(config["compiler"]["executable"], str, "compiler.executable")
+    validate_datatype(config["compiler"]["flags"], list, "compiler.flags")
 
     # [source]
-    validate_type(config["source"]["source_dirs"], list, "source.source_dirs")
-    validate_type(config["source"]["include_dirs"], list, "source.include_dirs")
+    validate_datatype(config["source"]["source_dirs"], list, "source.source_dirs")
+    validate_datatype(config["source"]["include_dirs"], list, "source.include_dirs")
 
     # [linker]
-    validate_type(config["linker"]["libs"], list, "linker.libs")
-    validate_type(config["linker"]["lib_dirs"], list, "linker.lib_dirs")
-    validate_type(config["linker"]["flags"], list, "linker.flags")
+    validate_datatype(config["linker"]["libs"], list, "linker.libs")
+    validate_datatype(config["linker"]["lib_dirs"], list, "linker.lib_dirs")
+    validate_datatype(config["linker"]["flags"], list, "linker.flags")
 
     # [logging]
-    validate_type(config["logging"]["enabled"], bool, "logging.enabled")
-    validate_type(config["logging"]["log_dir"], str, "logging.log_dir")
+    validate_datatype(config["logging"]["enabled"], bool, "logging.enabled")
+    validate_datatype(config["logging"]["log_dir"], str, "logging.log_dir")
 
     # [output]
-    validate_type(config["output"]["output_name"], str, "output.output_name")
-    validate_type(config["output"]["build_dir"], str, "output.build_dir")
-    validate_type(config["output"]["obj_dir"], str, "output.obj_dir")
+    validate_datatype(config["output"]["output_name"], str, "output.output_name")
+    validate_datatype(config["output"]["build_dir"], str, "output.build_dir")
+    validate_datatype(config["output"]["obj_dir"], str, "output.obj_dir")
 
 def validate_compiler(config: dict):
     """Validate compiler by checking that it exists in the list VALID_COMPILERS"""
     if not config["compiler"]["executable"] in VALID_COMPILERS:
         compilers = ", ".join(VALID_COMPILERS)
         raise ValueError(f"compiler.executable ({config['compiler']['executable']}) not supported. Supported compilers: {compilers}")
+
+def validate_output_type(config: dict):
+    """Validate output type by checking that it exists in the list VALID_OUTPUT_TYPES"""
+    if not config["output"]["type"] in VALID_OUTPUT_TYPES:
+        output_types = ", ".join(VALID_OUTPUT_TYPES)
+        raise ValueError(f"output.type ({config['output']['type']}) not supported. Supported output types: {output_types}")
 
 def validate_paths(config: dict):
     """Validate filepaths"""
@@ -146,6 +154,7 @@ def validate(config: dict):
     """Validates config"""
     validate_schema(config)
     validate_compiler(config)
+    validate_output_type(config)
     validate_paths(config)
     validate_source_dirs(config)
     validate_include_dirs(config)

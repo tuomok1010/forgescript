@@ -65,6 +65,14 @@ _ = ap.add_argument(
 )
 
 _ = ap.add_argument(
+    "-t",
+    "--type",
+    choices=["executable", "shared", "static"],
+    dest="output_type",
+    help="Output type"
+)
+
+_ = ap.add_argument(
     "-B",
     "--build-dir",
     dest="build_dir",
@@ -170,6 +178,11 @@ def make_overrides(args):
         overrides.setdefault(
             "output", {}
         )["output_name"] = args["output_name"]
+
+    if args["output_type"] is not None:
+        overrides.setdefault(
+            "output", {}
+        )["type"] = args["output_type"]
 
     if args["log_dir"] is not None:
         overrides.setdefault(

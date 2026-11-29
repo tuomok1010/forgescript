@@ -1,6 +1,9 @@
 [project]
 name = "Hello World"
 
+[output]
+type = "executable"
+
 [compiler]
 executable = "clang++"
 

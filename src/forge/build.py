@@ -8,26 +8,26 @@ import time
 import shutil
 import subprocess
 
-from forge.types import BuildStats
+from forge.types import BuildStats, CompileCommand
 from forge.logger import log
 from forge.compiler import compile_sources
 from forge.linker import link_objects
 from forge.compile_commands import save_compile_commands_json
 
 
-def collect_sources(config):
-    project_root = config["project"]["root"]
-    sources = []
+def collect_sources(config: dict) -> list[Path]:
+    project_root: Path = config["project"]["root"]
+    sources: list[Path] = []
     for source_dir in config["source"]["source_dirs"]:
-        source_path = (project_root / source_dir)
+        source_path: Path = (project_root / source_dir)
         sources.extend(source_path.rglob("*.cpp"))
         sources.extend(source_path.rglob("*.c"))
     return sources
 
-def collect_objects(config):
-    project_root = config["project"]["root"]
-    obj_path = (project_root / config['output']['obj_dir'])
-    objects = []
+def collect_objects(config) -> list[Path]:
+    project_root: Path = config["project"]["root"]
+    obj_path: Path = (project_root / config['output']['obj_dir'])
+    objects: list[Path] = []
     objects.extend(obj_path.rglob("*.o"))
     return objects
 
@@ -43,7 +43,8 @@ Compiler:              {config['compiler']['executable'] or "None"}
 Compiler flags:        {" ".join(config['compiler']['flags']) or "None"}
 Linker flags:          {" ".join(config['linker']['flags']) or "None"}
 Libraries:             {" ".join(config['linker']['libs']) or "None"}
-Output:                {config['output']['output_name'] or "None"}
+Output name:           {config['output']['output_name'] or "None"}
+Output type:           {config['output']['type'] or "None"}
 Build directory:       {config['output']['build_dir'] or "None"}
 Object directory:      {config['output']['obj_dir'] or "None"}
 Logging directory:     {config['logging']['log_dir'] or "None"}
@@ -69,9 +70,9 @@ Duration:              {stats.build_end - stats.build_start:.3f} s
         """
     )
 
-def build(config):
+def build(config: dict):
     # Init stats for storing summary
-    stats = BuildStats(0, 0, 0, False, 0.0, 0.0)
+    stats: BuildStats = BuildStats(0, 0, 0, False, 0.0, 0.0)
     
     # Store accurate start time
     stats.build_start = time.perf_counter()
@@ -80,16 +81,16 @@ def build(config):
     print_build_initial(config)
 
     # Collect source files
-    sources = collect_sources(config)
+    sources: list[Path] = collect_sources(config)
     
     # Compile sources and collect compile commands
-    compile_cmds = compile_sources(config, sources, stats)
+    compile_cmds: list[CompileCommand] = compile_sources(config, sources, stats)
 
     # Save compile commands to a json file
     save_compile_commands_json(config, compile_cmds)
 
     # Collect object files
-    objects = collect_objects(config)
+    objects: list[Path] = collect_objects(config)
 
     # Link objects
     link_objects(config, objects, stats)
@@ -102,7 +103,7 @@ def build(config):
     
 
 def clean(config):
-    project_root = config["project"]["root"]
+    project_root: Path = config["project"]["root"]
     build_dir = config['output']['build_dir']
     build_dir_full = (project_root / build_dir)
     
