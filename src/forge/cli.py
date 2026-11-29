@@ -19,7 +19,7 @@ _ = ap.add_argument(
 )
 
 _ = ap.add_argument(
-    "-f",
+    "-C",
     "--config",
     dest="config_file",
     default="conf.toml",
@@ -35,10 +35,17 @@ _ = ap.add_argument(
 )
 
 _ = ap.add_argument(
-    "-C",
+    "-c",
     "--compiler",
     dest="compiler",
     help="Compiler executable"
+)
+
+_ = ap.add_argument(
+    "-a",
+    "--archiver",
+    dest="archiver",
+    help="Archiver executable"
 )
 
 _ = ap.add_argument(
@@ -133,6 +140,11 @@ def make_overrides(args):
         overrides.setdefault(
             "compiler", {}
         )["executable"] = args["compiler"]
+
+    if args["archiver"] is not None:
+        overrides.setdefault(
+            "archiver", {}
+        )["executable"] = args["archiver"]
 
     if args["compiler_flags"] is not None:
         overrides.setdefault(

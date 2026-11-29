@@ -1,3 +1,6 @@
+# ================
+# General config
+# ================
 [project]
 name = "Hello World"
 
@@ -6,6 +9,9 @@ type = "executable"
 
 [compiler]
 executable = "clang++"
+
+[archiver]
+executable = "llvm-ar"
 
 [source]
 source_dirs = [
@@ -23,7 +29,12 @@ lib_dirs = []
 [logging]
 enabled = true
 log_dir = "log"
+# ================
 
+
+# ================
+# Debug profile specific config
+# ================
 [profiles.debug.output]
 output_name = "hello_world"
 build_dir = "build/debug"
@@ -39,7 +50,12 @@ flags = [
 
 [profiles.debug.linker]
 flags = []
+# ================
 
+
+# ================
+# Release profile specific config
+# ================
 [profiles.release.output]
 output_name = "hello_world"
 build_dir = "build/release"
@@ -56,3 +72,4 @@ flags = [
 
 [profiles.release.linker]
 flags = []
+# ================

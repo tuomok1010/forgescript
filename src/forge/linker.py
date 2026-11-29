@@ -4,6 +4,7 @@ creating static libraries
 '''
 from forge.logger import log
 from forge.types import BuildStats
+from forge.platform import SYSTEM
 from pathlib import Path
 import subprocess
 
@@ -13,13 +14,23 @@ def get_output_file(config: dict) -> Path:
     output_type: str = config["output"]["type"]
     output_name: str = config["output"]["output_name"]
 
-    # Add correct prefix + extension if needed
-    if output_type == "executable":
-        pass
-    elif output_type == "shared":
-        output_name = f"lib{output_name}.so"
-    elif output_type == "static":
-        output_name = f"lib{output_name}.a"
+    if SYSTEM == "Windows":
+        # Add correct prefix + extension if needed
+        if output_type == "executable":
+            output_name = f"{output_name}.exe"
+        elif output_type == "shared":
+            output_name = f"{output_name}.dll"
+        elif output_type == "static":
+            output_name = f"{output_name}.lib"
+
+    elif SYSTEM == "Linux":
+        # Add correct prefix + extension if needed
+        if output_type == "executable":
+            pass
+        elif output_type == "shared":
+            output_name = f"lib{output_name}.so"
+        elif output_type == "static":
+            output_name = f"lib{output_name}.a"
 
     # Create final output filepath
     output_file: Path = (config["project"]["root"] / config["output"]["build_dir"] / output_name)
@@ -114,8 +125,8 @@ def create_static_library(config: dict, objects: list[Path], stats: BuildStats):
     # Get full output filepath
     output_file: Path = get_output_file(config)
 
-    # Use the ar command to create a static library
-    cmd = ["ar", "rcs", str(output_file)]
+    # Use the archiver command to create a static library
+    cmd = [config["archiver"]["executable"], "rcs", str(output_file)]
 
     # Add object files
     cmd.extend(str(obj) for obj in objects)

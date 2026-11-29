@@ -17,6 +17,10 @@ DEFAULTS = {
         "flags": []
     },
 
+    "archiver": {
+        "executable": "llvm-ar"
+    },
+
     "source": {
         "source_dirs": ["src"],
         "include_dirs": ["include"]
@@ -42,6 +46,7 @@ DEFAULTS = {
 }
 
 VALID_COMPILERS = ("gcc", "g++", "clang", "clang++", "clang-cl")
+VALID_ARCHIVERS = ("ar", "llvm-ar", "lib.exe", "llvm-lib")
 VALID_OUTPUT_TYPES = ("executable", "shared", "static")
 
 def load_toml(path : str):
@@ -114,6 +119,12 @@ def validate_compiler(config: dict):
         compilers = ", ".join(VALID_COMPILERS)
         raise ValueError(f"compiler.executable ({config['compiler']['executable']}) not supported. Supported compilers: {compilers}")
 
+def validate_archiver(config: dict):
+    """Validate archiver by checking that it exists in the list VALID_ARCHIVERS"""
+    if not config["archiver"]["executable"] in VALID_ARCHIVERS:
+        archivers = ", ".join(VALID_ARCHIVERS)
+        raise ValueError(f"archiver.executable ({config['archiver']['executable']}) not supported. Supported archivers: {archivers}")
+
 def validate_output_type(config: dict):
     """Validate output type by checking that it exists in the list VALID_OUTPUT_TYPES"""
     if not config["output"]["type"] in VALID_OUTPUT_TYPES:
@@ -154,6 +165,7 @@ def validate(config: dict):
     """Validates config"""
     validate_schema(config)
     validate_compiler(config)
+    validate_archiver(config)
     validate_output_type(config)
     validate_paths(config)
     validate_source_dirs(config)
