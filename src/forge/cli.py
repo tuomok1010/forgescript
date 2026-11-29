@@ -58,6 +58,14 @@ _ = ap.add_argument(
 )
 
 _ = ap.add_argument(
+    "-D",
+    "--defines",
+    nargs="*",
+    dest="defines",
+    help="Preprocessor definitions"
+)
+
+_ = ap.add_argument(
     "-L",
     "--linker-flags",
     nargs="*",
@@ -150,6 +158,11 @@ def make_overrides(args):
         overrides.setdefault(
             "compiler", {}
         )["flags"] = args["compiler_flags"]
+
+    if args["defines"] is not None:
+        overrides.setdefault(
+            "compiler", {}
+        )["defines"] = args["defines"]
 
     if args["linker_flags"] is not None:
         overrides.setdefault(

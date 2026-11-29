@@ -9,6 +9,7 @@ type = "executable"
 
 [compiler]
 executable = "clang++"
+defines = ["TEST"]
 
 [archiver]
 executable = "llvm-ar"

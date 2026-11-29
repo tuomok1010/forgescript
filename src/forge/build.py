@@ -41,6 +41,7 @@ Project:               {config['project']['name'] or "None"}
 Profile:               {config['profile'] or "None"}
 Compiler:              {config['compiler']['executable'] or "None"}
 Compiler flags:        {" ".join(config['compiler']['flags']) or "None"}
+Preprocessor defines:  {" ".join(config['compiler']['defines']) or "None"}
 Linker flags:          {" ".join(config['linker']['flags']) or "None"}
 Libraries:             {" ".join(config['linker']['libs']) or "None"}
 Output name:           {config['output']['output_name'] or "None"}

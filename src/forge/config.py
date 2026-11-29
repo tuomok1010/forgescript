@@ -14,7 +14,8 @@ DEFAULTS = {
 
     "compiler": {
         "executable": "clang++",
-        "flags": []
+        "flags": [],
+        "defines": []
     },
 
     "archiver": {
@@ -88,12 +89,16 @@ def validate_lib_dir(project_root: Path, lib_dir: Path):
 
 def validate_schema(config: dict):
     """ Validates data types of the config file"""
-    #[project]
+    # [project]
     validate_datatype(config["project"]["name"], str, "project.name")
 
-    #[compiler]
+    # [compiler]
     validate_datatype(config["compiler"]["executable"], str, "compiler.executable")
     validate_datatype(config["compiler"]["flags"], list, "compiler.flags")
+    validate_datatype(config["compiler"]["defines"], list, "compiler.defines")
+
+    # [archiver]
+    validate_datatype(config["archiver"]["executable"], str, "archiver.executable")
 
     # [source]
     validate_datatype(config["source"]["source_dirs"], list, "source.source_dirs")
@@ -109,6 +114,7 @@ def validate_schema(config: dict):
     validate_datatype(config["logging"]["log_dir"], str, "logging.log_dir")
 
     # [output]
+    validate_datatype(config["output"]["type"], str, "output.type")
     validate_datatype(config["output"]["output_name"], str, "output.output_name")
     validate_datatype(config["output"]["build_dir"], str, "output.build_dir")
     validate_datatype(config["output"]["obj_dir"], str, "output.obj_dir")

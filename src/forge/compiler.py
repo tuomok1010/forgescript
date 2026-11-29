@@ -11,6 +11,10 @@ def create_compile_cmd(config: dict, source: Path, obj: Path):
     cmd = [config['compiler']['executable']]
     cmd.extend(config['compiler']['flags'])
 
+    # Add preprocessor defines
+    for define in config["compiler"]["defines"]:
+        cmd.append(f"-D{define}")
+
     # Add include directories to the compile command
     for path in config['source']['include_dirs']:
         path = (config["project"]["root"] / path)
