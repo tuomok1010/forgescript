@@ -34,7 +34,22 @@ log_dir = "log"
 
 
 # ================
-# Debug profile specific config
+# Target specific config
+# ================
+[target.windows.compiler]
+defines = []
+
+[target.windows.linker]
+libs = []
+
+[target.linux.compiler]
+defines = []
+
+[target.linux.linker]
+libs = []
+
+# ================
+# Profile specific config
 # ================
 [profiles.debug.output]
 output_name = "hello_world"
@@ -51,12 +66,7 @@ flags = [
 
 [profiles.debug.linker]
 flags = []
-# ================
 
-
-# ================
-# Release profile specific config
-# ================
 [profiles.release.output]
 output_name = "hello_world"
 build_dir = "build/release"

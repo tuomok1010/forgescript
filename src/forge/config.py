@@ -5,6 +5,7 @@ This script is responsible for reading the config file.
 import tomllib
 from copy import deepcopy
 from pathlib import Path
+from forge.platform import TARGET
 
 # Default config values
 DEFAULTS = {
@@ -165,7 +166,7 @@ def validate_lib_dirs(config: dict):
     """Validate library directories"""
     project_root = config["project"]["root"]
     for lib_dir in config["linker"]["lib_dirs"]:
-        validate_include_dir(project_root, lib_dir)
+        validate_lib_dir(project_root, lib_dir)
 
 def validate(config: dict):
     """Validates config"""
@@ -194,6 +195,13 @@ def configure(config_path: str, profile: str, overrides: dict):
     # Read the toml config file
     toml_config = load_toml(config_path)
 
+    # Extract the desired target section from the config file
+    targets = toml_config.get("target", {})
+    target_config = targets.get(TARGET, {})
+
+    # Remove all target sections from the config file
+    toml_config.pop("target", None)
+
     # Extract the desired profile section from the config file
     profiles = toml_config.get("profiles", {})
     if profile not in profiles:
@@ -206,6 +214,9 @@ def configure(config_path: str, profile: str, overrides: dict):
 
     # Assign settings from the toml config into the current config
     config = deep_merge(config, toml_config)
+
+    # Assign the desired target section into the current config
+    config = deep_merge(config, target_config)
 
     # Assign the desired profile section into the current config
     config = deep_merge(config, profile_config)

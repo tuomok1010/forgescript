@@ -4,7 +4,7 @@ creating static libraries
 '''
 from forge.logger import log
 from forge.types import BuildStats
-from forge.platform import SYSTEM
+from forge.platform import TARGET
 from pathlib import Path
 import subprocess
 
@@ -14,7 +14,7 @@ def get_output_file(config: dict) -> Path:
     output_type: str = config["output"]["type"]
     output_name: str = config["output"]["output_name"]
 
-    if SYSTEM == "Windows":
+    if TARGET == "windows":
         # Add correct prefix + extension if needed
         if output_type == "executable":
             output_name = f"{output_name}.exe"
@@ -23,7 +23,7 @@ def get_output_file(config: dict) -> Path:
         elif output_type == "static":
             output_name = f"{output_name}.lib"
 
-    elif SYSTEM == "Linux":
+    elif TARGET == "linux":
         # Add correct prefix + extension if needed
         if output_type == "executable":
             pass
