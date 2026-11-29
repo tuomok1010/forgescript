@@ -20,6 +20,7 @@ Forgescript is implemented in Python and configured with TOML. Its goal is to pr
 ### Configuration
 
 - TOML-based project configuration
+- Target platform specific configuration
 - Debug and Release build profiles
 - Command-line configuration overrides
 - Built-in configuration validation
@@ -30,7 +31,8 @@ Forgescript is implemented in Python and configured with TOML. Its goal is to pr
 - Recursive source discovery
 - Incremental compilation
 - Automatic object directory creation
-- Executable linking
+- Automatic supported platform detection
+- Create object files, executables and libraries (shared, static)
 - Preserved source tree structure inside object directories
 - `compile_commands.json` generation
 
@@ -45,10 +47,13 @@ Forgescript is implemented in Python and configured with TOML. Its goal is to pr
 Forgescript validates:
 
 - Configuration schema
-- Compiler existence
+- Supported compiler
+- Supported archiver (for creating static libraries)
+- Supported output type
 - Source directories
 - Include directories
 - Library directories
+- Log directory
 - Build/output path safety
 
 ---
