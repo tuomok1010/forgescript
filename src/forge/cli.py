@@ -15,6 +15,7 @@ ap = argparse.ArgumentParser()
 _ = ap.add_argument(
     "command",
     choices=["build", "clean", "run"],
+    default="build", 
     help="Command to execute"
 )
 
@@ -74,7 +75,6 @@ _ = ap.add_argument(
 _ = ap.add_argument(
     "-t",
     "--type",
-    choices=["executable", "shared", "static"],
     dest="output_type",
     help="Output type"
 )
