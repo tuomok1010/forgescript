@@ -10,3 +10,6 @@ elif SYSTEM == "Windows":
 
 else:
     raise RuntimeError(f"Unsupported platform: {SYSTEM}")
+
+IS_LINUX = TARGET == "linux"
+IS_WINDOWS = TARGET == "windows"
