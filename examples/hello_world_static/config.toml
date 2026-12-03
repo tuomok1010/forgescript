@@ -1,0 +1,25 @@
+[project]
+name = "Hello World Static"
+
+[output]
+type = "static"
+
+[compiler]
+executable = "clang++"
+
+[source]
+source_dirs = ["src"]
+include_dirs = ["include"]
+
+[profiles.debug.output]
+output_name = "hello_world"
+build_dir = "build/debug"
+obj_dir = "build/debug/obj"
+
+[profiles.debug.compiler]
+flags = [
+    "-std=c++20",
+    "-g",
+    "-Wall",
+    "-Wextra"
+]

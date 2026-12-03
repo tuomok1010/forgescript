@@ -2,14 +2,14 @@
 # General config
 # ================
 [project]
-name = "Hello World"
+name = "Hello World Executable"
 
 [output]
 type = "executable"
 
 [compiler]
 executable = "clang++"
-defines = ["TEST"]
+defines = []
 
 [archiver]
 executable = "llvm-ar"
@@ -19,9 +19,7 @@ source_dirs = [
     "src"
 ]
 
-include_dirs = [
-    "include"
-]
+include_dirs = []
 
 [linker]
 libs = []

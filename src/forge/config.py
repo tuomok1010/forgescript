@@ -5,6 +5,7 @@ This script is responsible for reading the config file.
 import tomllib
 from copy import deepcopy
 from pathlib import Path
+import shutil
 from forge.platform import TARGET
 
 # Default config values
@@ -20,7 +21,7 @@ DEFAULTS = {
     },
 
     "archiver": {
-        "executable": "llvm-ar"
+        "executable": "ar"
     },
 
     "source": {
@@ -121,16 +122,22 @@ def validate_schema(config: dict):
     validate_datatype(config["output"]["obj_dir"], str, "output.obj_dir")
 
 def validate_compiler(config: dict):
-    """Validate compiler by checking that it exists in the list VALID_COMPILERS"""
+    """Validate compiler by checking that it exists in the list VALID_COMPILERS and is in PATH"""
     if not config["compiler"]["executable"] in VALID_COMPILERS:
         compilers = ", ".join(VALID_COMPILERS)
         raise ValueError(f"compiler.executable ({config['compiler']['executable']}) not supported. Supported compilers: {compilers}")
 
+    if shutil.which(config["compiler"]["executable"]) is None:
+        raise ValueError(f"Compiler ({config['compiler']['executable']}) not found in PATH")
+
 def validate_archiver(config: dict):
-    """Validate archiver by checking that it exists in the list VALID_ARCHIVERS"""
+    """Validate archiver by checking that it exists in the list VALID_ARCHIVERS and is in PATH"""
     if not config["archiver"]["executable"] in VALID_ARCHIVERS:
         archivers = ", ".join(VALID_ARCHIVERS)
         raise ValueError(f"archiver.executable ({config['archiver']['executable']}) not supported. Supported archivers: {archivers}")
+
+    if shutil.which(config["archiver"]["executable"]) is None:
+        raise ValueError(f"Archiver ({config['archiver']['executable']}) not found in PATH")
 
 def validate_output_type(config: dict):
     """Validate output type by checking that it exists in the list VALID_OUTPUT_TYPES"""
