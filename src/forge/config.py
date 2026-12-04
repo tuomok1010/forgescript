@@ -49,7 +49,7 @@ DEFAULTS = {
 }
 
 VALID_COMPILERS = ("gcc", "g++", "clang", "clang++", "clang-cl")
-VALID_ARCHIVERS = ("ar", "llvm-ar", "lib.exe", "llvm-lib")
+VALID_ARCHIVERS = ("ar", "llvm-ar", "llvm-ar.exe", "lib.exe", "llvm-lib")
 VALID_OUTPUT_TYPES = ("executable", "shared", "static")
 
 def load_toml(path : str):

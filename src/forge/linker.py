@@ -3,6 +3,7 @@ This script is responsible for linking executables/shared libraries and
 creating static libraries
 '''
 from forge.logger import log
+from forge.toolchain import is_msvc_style, is_gcc_style
 from forge.types import BuildStats
 from forge.platform import TARGET
 from pathlib import Path
@@ -36,6 +37,23 @@ def get_output_file(config: dict) -> Path:
     output_file: Path = (config["project"]["root"] / config["output"]["build_dir"] / output_name)
     return output_file
 
+def add_lib(cmd, config, lib):
+    if is_msvc_style(config):
+        cmd.append(f"{lib}.lib")
+    else:
+        cmd.extend(["-l", lib])
+
+def add_library_directory(cmd, config, path):
+    if is_msvc_style(config):
+        cmd.append(f"/LIBPATH:{path}")
+    else:
+        cmd.extend(["-L", str(path)])
+
+def add_output(cmd, config, output_file):
+    if is_msvc_style(config):
+        cmd.extend([f"/OUT:{output_file}"])
+    else:
+        cmd.extend(["-o", str(output_file)])
 
 def link_executable(config: dict, objects: list[Path], stats: BuildStats):
     stats.linked = False
@@ -49,21 +67,25 @@ def link_executable(config: dict, objects: list[Path], stats: BuildStats):
     # Add object files
     cmd.extend(str(obj) for obj in objects)
 
+    # msvc requires all linker options to follow the /link argument
+    if is_msvc_style:
+        cmd.append("/link")
+
     # Add library directories
     for lib_dir in config["linker"]["lib_dirs"]:
         project_root = config["project"]["root"]
         lib_path = (project_root / lib_dir)
-        cmd.extend(["-L", str(lib_path)])
+        add_library_directory(cmd, config, lib_path)
 
     # Add libraries
     for lib in config["linker"]["libs"]:
-        cmd.extend(["-l", lib])
+        add_lib(cmd, config, lib)
 
     # Add linker flags
     cmd.extend(config["linker"]["flags"])
 
     # Add output
-    cmd.extend(["-o", str(output_file)])
+    add_output(cmd, config, output_file)
 
     # Link
     try:
@@ -90,21 +112,25 @@ def link_shared_library(config: dict, objects: list[Path], stats: BuildStats):
     # Add object files
     cmd.extend(str(obj) for obj in objects)
 
+    # msvc requires all linker options to follow the /link argument
+    if is_msvc_style:
+        cmd.append("/link")
+
     # Add library directories
     for lib_dir in config["linker"]["lib_dirs"]:
         project_root = config["project"]["root"]
         lib_path = (project_root / lib_dir)
-        cmd.extend(["-L", str(lib_path)])
+        add_library_directory(cmd, config, lib_path)
 
     # Add libraries
     for lib in config["linker"]["libs"]:
-        cmd.extend(["-l", lib])
+        add_lib(cmd, config, lib)
 
     # Add linker flags
     cmd.extend(config["linker"]["flags"])
 
     # Add output
-    cmd.extend(["-o", str(output_file)])
+    add_output(cmd, config, output_file)
 
     # Link
     try:
