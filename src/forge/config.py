@@ -219,26 +219,20 @@ def configure(config_path: str, profile: str, overrides: dict):
     # Remove all target sections from the config file
     toml_config.pop("target", None)
 
-    # Extract the desired profile section from the config file
-    profiles = toml_config.get("profiles", {})
+    # Extract the desired profile section from target_config
+    profiles = target_config.get("profile", {})
     if profile not in profiles:
         available = ", ".join(profiles.keys())
         raise ValueError(f"Unknown profile '{profile}'. Available profiles: {available}")
     profile_config = profiles[profile]
     
-    # Remove all profiles sections from the config file
-    toml_config.pop("profiles", None)
+    # Remove all profiles sections from target_config
+    target_config.pop("profile", None)
 
-    # Assign settings from the toml config into the current config
+    # Merge and assign to config
     config = deep_merge(config, toml_config)
-
-    # Assign the desired target section into the current config
     config = deep_merge(config, target_config)
-
-    # Assign the desired profile section into the current config
     config = deep_merge(config, profile_config)
-
-    # Assign any overrides to the current config
     config = deep_merge(config, overrides)
 
     # Resolve project root and store in config
