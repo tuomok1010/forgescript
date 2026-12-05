@@ -48,6 +48,13 @@ DEFAULTS = {
     }
 }
 
+ADDITIVE_LIST_KEYS = {
+    "flags",
+    "defines",
+    "libs",
+    "lib_dirs",
+}
+
 VALID_COMPILERS = ("gcc", "g++", "clang", "clang++", "clang-cl")
 VALID_ARCHIVERS = ("ar", "llvm-ar", "llvm-ar.exe", "lib.exe", "llvm-lib")
 VALID_OUTPUT_TYPES = ("executable", "shared", "static")
@@ -190,10 +197,13 @@ def deep_merge(dst, src):
     for key, value in src.items():
         if (key in dst and isinstance(dst[key], dict) and isinstance(value, dict)):
             deep_merge(dst[key], value)
+        elif (key in ADDITIVE_LIST_KEYS and key in dst and isinstance(dst[key], list) and isinstance(value, list)):
+            dst[key].extend(value)
+            # Remove duplicates while preserving order
+            dst[key] = list(dict.fromkeys(dst[key]))
         else:
             dst[key] = value
     return dst
-
 
 def configure(config_path: str, profile: str, overrides: dict):
     # Assign default values to current config

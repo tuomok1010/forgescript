@@ -112,9 +112,13 @@ def link_shared_library(config: dict, objects: list[Path], stats: BuildStats):
     # Add object files
     cmd.extend(str(obj) for obj in objects)
 
-    # msvc requires all linker options to follow the /link argument
     if is_msvc_style:
+        # msvc requires all linker options to follow the /link argument
         cmd.append("/link")
+
+        # msvc linker must be told where to generate the import library for the DLL.
+        import_lib_path: Path = (config["project"]["root"] / config["output"]["build_dir"] / config["output"]["output_name"])
+        cmd.append(f"/IMPLIB:{import_lib_path}.lib")
 
     # Add library directories
     for lib_dir in config["linker"]["lib_dirs"]:
