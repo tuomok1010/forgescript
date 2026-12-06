@@ -68,7 +68,7 @@ def link_executable(config: dict, objects: list[Path], stats: BuildStats):
     cmd.extend(str(obj) for obj in objects)
 
     # msvc requires all linker options to follow the /link argument
-    if is_msvc_style:
+    if is_msvc_style(config):
         cmd.append("/link")
 
     # Add library directories
@@ -112,7 +112,7 @@ def link_shared_library(config: dict, objects: list[Path], stats: BuildStats):
     # Add object files
     cmd.extend(str(obj) for obj in objects)
 
-    if is_msvc_style:
+    if is_msvc_style(config):
         # msvc requires all linker options to follow the /link argument
         cmd.append("/link")
 
