@@ -17,12 +17,19 @@ from forge.compile_commands import save_compile_commands_json
 
 def collect_sources(config: dict) -> list[Path]:
     project_root: Path = config["project"]["root"]
+    exclude_dirs = [project_root / p for p in config["source"]["exclude_dirs"]]
     sources: list[Path] = []
+    
     for source_dir in config["source"]["source_dirs"]:
-        source_path: Path = (project_root / source_dir)
-        sources.extend(source_path.rglob("*.cpp"))
-        sources.extend(source_path.rglob("*.c"))
-    return sources
+        source_path = project_root / source_dir
+        for source_file in source_path.rglob("*"):
+            if source_file.suffix not in {".cpp", ".c"}:
+                continue
+            if any(source_file.is_relative_to(exclude_dir) for exclude_dir in exclude_dirs):
+                log.info(f"Excluding {source_file}")
+                continue
+            sources.append(source_file)
+    return sources 
 
 def collect_objects(config) -> list[Path]:
     project_root: Path = config["project"]["root"]
