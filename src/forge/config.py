@@ -6,6 +6,7 @@ import tomllib
 from copy import deepcopy
 from pathlib import Path
 import shutil
+from forge.logger import log
 from forge.platform import TARGET
 
 # Default config values
@@ -25,8 +26,9 @@ DEFAULTS = {
     },
 
     "source": {
-        "source_dirs": ["src"],
-        "include_dirs": ["include"]
+        "source_dirs": ["."],
+        "include_dirs": [],
+        "exclude_dirs":[]
     },
 
     "linker": {
@@ -85,10 +87,19 @@ def validate_source_dir(project_root: Path, source_dir: Path):
 def validate_include_dir(project_root: Path, include_dir: Path):
     path = (project_root / include_dir)
     if not path.exists():
-        raise ValueError(f"Include directory '{include_dir}' does not exist")
+        # If we want to give error when include dir does not exist
+        # raise ValueError(f"Include directory '{include_dir}' does not exist")
+        
+        # If we want to warn when include dir does not exist
+        log.warning(f"Include directory '{include_dir}' does not exist")
+        
     if not path.is_dir():
-        raise ValueError(f"Include directory '{include_dir}' is not a directory")
+        # If we want to give error when include dir is not a directory
+        # raise ValueError(f"Include directory '{include_dir}' is not a directory")
 
+        # If we want to warn when include dir is not a directory
+        log.warning(f"Include directory '{include_dir}' is not a directory")
+        
 def validate_lib_dir(project_root: Path, lib_dir: Path):
     path = (project_root / lib_dir)
     if not path.exists():
@@ -219,6 +230,10 @@ def configure(config_path: str, profile: str, overrides: dict):
     # Remove all target sections from the config file
     toml_config.pop("target", None)
 
+    '''
+    TODO: If the user has not supplied a profile in the .toml config file, this will cause the program
+    to fail. Should a default profile be created and used instead of failure???
+    '''
     # Extract the desired profile section from target_config
     profiles = target_config.get("profile", {})
     if profile not in profiles:
