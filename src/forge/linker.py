@@ -154,9 +154,12 @@ def create_static_library(config: dict, objects: list[Path], stats: BuildStats):
 
     # Get full output filepath
     output_file: Path = get_output_file(config)
-
+    
     # Use the archiver command to create a static library
-    cmd = [config["archiver"]["executable"], "rcs", str(output_file)]
+    if config["archiver"]["executable"] == "llvm-lib.exe" or config["archiver"]["executable"] == "llvm-lib":
+        cmd = [config["archiver"]["executable"], f"/OUT:{str(output_file)}"]
+    else:
+        cmd = [config["archiver"]["executable"], "rcs", str(output_file)]
 
     # Add object files
     cmd.extend(str(obj) for obj in objects)

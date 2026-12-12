@@ -51,6 +51,7 @@ Compiler flags:        {" ".join(config['compiler']['flags']) or "None"}
 Preprocessor defines:  {" ".join(config['compiler']['defines']) or "None"}
 Linker flags:          {" ".join(config['linker']['flags']) or "None"}
 Libraries:             {" ".join(config['linker']['libs']) or "None"}
+Archiver:              {config['archiver']['executable'] or "None"}
 Output name:           {config['output']['output_name'] or "None"}
 Output type:           {config['output']['type'] or "None"}
 Build directory:       {config['output']['build_dir'] or "None"}
