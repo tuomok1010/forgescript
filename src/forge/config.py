@@ -25,8 +25,9 @@ DEFAULTS = {
     },
 
     "source": {
-        "source_dirs": ["src"],
-        "include_dirs": ["include"]
+        "source_dirs": [],
+        "include_dirs": [],
+        "exclude_dirs": []
     },
 
     "linker": {
